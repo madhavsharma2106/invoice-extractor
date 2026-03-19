@@ -6,6 +6,7 @@ import { getOpenAIKey } from './env';
 import { extractTextFromMarkdown } from './markdownLoader';
 import { createInvoiceExtractionPrompt, SYSTEM_INSTRUCTION } from './prompt';
 import { InvoiceExtractionSchema, InvoiceExtraction } from './schema';
+import { enrichInvoice } from './enrichers';
 
 export interface InvoiceExtractionResult {
   invoice: InvoiceExtraction;
@@ -48,7 +49,7 @@ export async function extractInvoiceDataFromMarkdown(
     }
 
     return {
-      invoice: response.output_parsed,
+      invoice: enrichInvoice(response.output_parsed),
       sourceFile: absolutePath,
       model,
       extractedAt: new Date().toISOString(),
