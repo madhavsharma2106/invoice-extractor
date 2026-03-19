@@ -3,17 +3,17 @@ import { z } from 'zod/v4';
 export const InvoiceExtractionSchema = z.object({
   invoiceNumber: z.string().meta({ description: 'The invoice number' }).nullable(),
   invoiceDate: z.string().meta({ description: 'Invoice date in ISO format (YYYY-MM-DD)' }).nullable(),
-  dueDate: z.string().meta({ description: 'Payment due date in ISO format (YYYY-MM-DD)' }).nullable(),
+  dueDate: z.string().meta({ description: 'Payment due date converted to ISO format (YYYY-MM-DD). Only if a due date is explicitly written on the invoice (in any format, e.g. "19.09.2025", "Sep 19 2025"); null otherwise — do not infer or calculate.' }).nullable(),
   paymentTerms: z.object({
     netTerm: z.object({
-      days: z.number().nullable().meta({ description: 'Number of days from invoice date until net payment is due (e.g., 30). Use 0 for immediate payment ("sofort"). Null if not specified.' }),
-      dueDate: z.string().nullable().meta({ description: 'Specific net payment due date in ISO format (YYYY-MM-DD); null if not stated explicitly' }),
+      days: z.number().nullable().meta({ description: 'Number of days until net payment is due (e.g., 30), only if a day count is explicitly written on the invoice (e.g., "30 days net", "45 Tage netto"). Use 0 only if the invoice explicitly says immediate payment ("sofort"). Null if no day count is stated — do not calculate from dates.' }),
+      dueDate: z.string().nullable().meta({ description: 'Net payment due date converted to ISO format (YYYY-MM-DD). Only if a specific date is explicitly written on the invoice (in any format). Null if no date is stated — do not calculate from days.' }),
     }).nullable().meta({ description: 'The standard (no-discount) payment term; null if the invoice has no net term' }),
     discountTerm: z.object({
-      percentage: z.number().meta({ description: 'Early payment discount percentage (e.g., 2.5 for 2.5%)' }),
-      days: z.number().nullable().meta({ description: 'Number of days from invoice date within which discount applies (e.g., 10); null if only a date is given' }),
-      dueDate: z.string().nullable().meta({ description: 'Specific deadline date to qualify for discount in ISO format (YYYY-MM-DD); null if only day count is given' }),
-      amount: z.number().nullable().meta({ description: 'Calculated discount amount in invoice currency (e.g., 36.50); null if not stated on the invoice' }),
+      percentage: z.number().meta({ description: 'Early payment discount percentage (e.g., 2.5 for 2.5%), only if explicitly written on the invoice' }),
+      days: z.number().nullable().meta({ description: 'Number of days within which discount applies, only if a day count is explicitly written on the invoice. Null if only a date is given — do not calculate from dates.' }),
+      dueDate: z.string().nullable().meta({ description: 'Discount deadline converted to ISO format (YYYY-MM-DD). Only if a specific date is explicitly written on the invoice (in any format). Null if only a day count is given — do not calculate from days.' }),
+      amount: z.number().nullable().meta({ description: 'Discount amount in invoice currency (e.g., 36.50), only if explicitly stated on the invoice. Null if not shown — do not calculate.' }),
     }).nullable().meta({ description: 'Early payment discount term; null if the invoice offers no discount' }),
   }).nullable().meta({ description: 'Structured payment terms extracted from the invoice' }),
   totalAmount: z.number().meta({ description: 'Total invoice amount as number' }).nullable(),
