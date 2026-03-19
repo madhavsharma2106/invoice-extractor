@@ -7,9 +7,13 @@ import { extractTextFromMarkdown } from './markdownLoader';
 import { createInvoiceExtractionPrompt, SYSTEM_INSTRUCTION } from './prompt';
 import { InvoiceExtractionSchema, InvoiceExtraction } from './schema';
 import { enrichInvoice } from './enrichers';
+import { validateInvoice, type ValidationIssue } from './validators';
+
+export type { ValidationIssue };
 
 export interface InvoiceExtractionResult {
   invoice: InvoiceExtraction;
+  validationIssues: ValidationIssue[];
   sourceFile: string;
   model: string;
   extractedAt: string;
@@ -48,8 +52,10 @@ export async function extractInvoiceDataFromMarkdown(
       throw new Error('No structured data found in model output.');
     }
 
+    const invoice = enrichInvoice(response.output_parsed);
     return {
-      invoice: enrichInvoice(response.output_parsed),
+      invoice,
+      validationIssues: validateInvoice(invoice),
       sourceFile: absolutePath,
       model,
       extractedAt: new Date().toISOString(),

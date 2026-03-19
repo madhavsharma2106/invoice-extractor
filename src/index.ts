@@ -57,6 +57,7 @@ async function main(): Promise<void> {
         model: result.model,
         extractedAt: result.extractedAt,
       },
+      validationIssues: result.validationIssues,
       invoice: result.invoice,
     };
 
@@ -72,7 +73,16 @@ async function main(): Promise<void> {
     const outputPath = path.join(outputDir, `${invoiceName}.json`);
     fs.writeFileSync(outputPath, jsonOutput + '\n');
 
-    process.stderr.write(`Result saved to: ${outputPath}\n\n`);
+    process.stderr.write(`Result saved to: ${outputPath}\n`);
+
+    if (result.validationIssues.length > 0) {
+      process.stderr.write('\nValidation warnings:\n');
+      for (const issue of result.validationIssues) {
+        process.stderr.write(`  [${issue.field}] ${issue.message}\n`);
+      }
+    }
+
+    process.stderr.write('\n');
     process.stdout.write(jsonOutput + '\n');
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

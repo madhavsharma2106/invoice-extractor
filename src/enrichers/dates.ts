@@ -1,6 +1,6 @@
 import type { InvoiceExtraction } from '../schema';
 
-function addDays(base: Date, days: number): string {
+export function addDays(base: Date, days: number): string {
   const result = new Date(base);
   result.setDate(result.getDate() + days);
   return result.toISOString().slice(0, 10);

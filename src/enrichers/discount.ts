@@ -3,6 +3,16 @@ import type { InvoiceExtraction } from '../schema';
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const round4 = (n: number) => Math.round(n * 10000) / 10000;
 
+export function computeDiscountableAmount(
+  lineItems: InvoiceExtraction['lineItems'],
+): number | null {
+  return (
+    lineItems
+      ?.filter((li) => li.discountEligible)
+      .reduce((sum, li) => sum + li.amount, 0) ?? null
+  );
+}
+
 /**
  * Derives missing discount amount or percentage from eligible line items.
  * discountableAmount = sum of lineItems where discountEligible === true.
@@ -11,10 +21,7 @@ const round4 = (n: number) => Math.round(n * 10000) / 10000;
 export function enrichDiscount(invoice: InvoiceExtraction): InvoiceExtraction {
   const result = structuredClone(invoice);
 
-  const discountableAmount =
-    result.lineItems
-      ?.filter((li) => li.discountEligible)
-      .reduce((sum, li) => sum + li.amount, 0) ?? null;
+  const discountableAmount = computeDiscountableAmount(result.lineItems);
 
   const disc = result.paymentTerms?.discountTerm;
   if (disc && discountableAmount !== null) {
