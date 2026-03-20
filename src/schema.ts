@@ -49,7 +49,7 @@ export const InvoiceExtractionSchema = z.object({
           percentage: z.number().meta({
             description:
               "Early payment discount percentage (e.g., 2.5 for 2.5%). " +
-              "Only if explicitly written on the invoice.",
+              "Only if explicitly written on the invoice. Null if no discount percentage is stated.",
           }),
           days: z
             .number()

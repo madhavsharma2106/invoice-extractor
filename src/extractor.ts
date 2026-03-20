@@ -13,6 +13,7 @@ export type { ValidationIssue };
 
 export interface InvoiceExtractionResult {
   invoice: InvoiceExtraction;
+  derived: string[];
   validationIssues: ValidationIssue[];
   sourceFile: string;
   model: string;
@@ -52,9 +53,10 @@ export async function extractInvoiceDataFromMarkdown(
       throw new Error('No structured data found in model output.');
     }
 
-    const invoice = enrichInvoice(response.output_parsed);
+    const { invoice, derived } = enrichInvoice(response.output_parsed);
     return {
       invoice,
+      derived,
       validationIssues: validateInvoice(invoice),
       sourceFile: absolutePath,
       model,

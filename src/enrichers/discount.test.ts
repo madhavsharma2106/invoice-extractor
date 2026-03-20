@@ -22,7 +22,7 @@ function base(overrides: Partial<InvoiceExtraction> = {}): InvoiceExtraction {
 
 describe('enrichDiscount — derives amount from percentage', () => {
   it('calculates amount when percentage is set and amount is null', () => {
-    const result = enrichDiscount(base({
+    const { invoice: result } = enrichDiscount(base({
       lineItems: [lineItem(1460, true), lineItem(187.5, false)],
       paymentTerms: {
         netTerm: null,
@@ -33,7 +33,7 @@ describe('enrichDiscount — derives amount from percentage', () => {
   });
 
   it('rounds amount to 2 decimal places', () => {
-    const result = enrichDiscount(base({
+    const { invoice: result } = enrichDiscount(base({
       lineItems: [lineItem(1513.5, true)],
       paymentTerms: {
         netTerm: null,
@@ -44,7 +44,7 @@ describe('enrichDiscount — derives amount from percentage', () => {
   });
 
   it('only counts discountEligible items in the base', () => {
-    const result = enrichDiscount(base({
+    const { invoice: result } = enrichDiscount(base({
       lineItems: [lineItem(1000, true), lineItem(500, false)],
       paymentTerms: {
         netTerm: null,
@@ -57,7 +57,7 @@ describe('enrichDiscount — derives amount from percentage', () => {
 
 describe('enrichDiscount — derives percentage from amount', () => {
   it('calculates percentage when amount is set and percentage is null', () => {
-    const result = enrichDiscount(base({
+    const { invoice: result } = enrichDiscount(base({
       lineItems: [lineItem(1460, true)],
       paymentTerms: {
         netTerm: null,
@@ -70,7 +70,7 @@ describe('enrichDiscount — derives percentage from amount', () => {
 
 describe('enrichDiscount — no-op cases', () => {
   it('does not overwrite amount when already set', () => {
-    const result = enrichDiscount(base({
+    const { invoice: result } = enrichDiscount(base({
       lineItems: [lineItem(1000, true)],
       paymentTerms: {
         netTerm: null,
@@ -81,7 +81,7 @@ describe('enrichDiscount — no-op cases', () => {
   });
 
   it('does nothing when lineItems is null', () => {
-    const result = enrichDiscount(base({
+    const { invoice: result } = enrichDiscount(base({
       lineItems: null,
       paymentTerms: {
         netTerm: null,
@@ -92,7 +92,7 @@ describe('enrichDiscount — no-op cases', () => {
   });
 
   it('does nothing when discountTerm is null', () => {
-    const result = enrichDiscount(base({
+    const { invoice: result } = enrichDiscount(base({
       lineItems: [lineItem(1000, true)],
       paymentTerms: { netTerm: null, discountTerm: null },
     }));
@@ -100,7 +100,7 @@ describe('enrichDiscount — no-op cases', () => {
   });
 
   it('derives amount as 0 when all items are ineligible', () => {
-    const result = enrichDiscount(base({
+    const { invoice: result } = enrichDiscount(base({
       lineItems: [lineItem(500, false), lineItem(300, false)],
       paymentTerms: {
         netTerm: null,

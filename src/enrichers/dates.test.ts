@@ -18,21 +18,21 @@ function base(overrides: Partial<InvoiceExtraction> = {}): InvoiceExtraction {
 
 describe('enrichDates — netTerm', () => {
   it('derives netTerm.dueDate from days', () => {
-    const result = enrichDates(base({
+    const { invoice: result } = enrichDates(base({
       paymentTerms: { netTerm: { days: 30, dueDate: null }, discountTerm: null },
     }));
     assert.equal(result.paymentTerms?.netTerm?.dueDate, '2025-10-15');
   });
 
   it('derives netTerm.days from dueDate', () => {
-    const result = enrichDates(base({
+    const { invoice: result } = enrichDates(base({
       paymentTerms: { netTerm: { days: null, dueDate: '2025-10-15' }, discountTerm: null },
     }));
     assert.equal(result.paymentTerms?.netTerm?.days, 30);
   });
 
   it('leaves both fields unchanged when both are null', () => {
-    const result = enrichDates(base({
+    const { invoice: result } = enrichDates(base({
       paymentTerms: { netTerm: { days: null, dueDate: null }, discountTerm: null },
     }));
     assert.equal(result.paymentTerms?.netTerm?.days, null);
@@ -40,7 +40,7 @@ describe('enrichDates — netTerm', () => {
   });
 
   it('does not overwrite fields that are already set', () => {
-    const result = enrichDates(base({
+    const { invoice: result } = enrichDates(base({
       paymentTerms: { netTerm: { days: 30, dueDate: '2025-10-15' }, discountTerm: null },
     }));
     assert.equal(result.paymentTerms?.netTerm?.days, 30);
@@ -48,7 +48,7 @@ describe('enrichDates — netTerm', () => {
   });
 
   it('skips derivation when invoiceDate is null', () => {
-    const result = enrichDates(base({
+    const { invoice: result } = enrichDates(base({
       invoiceDate: null,
       paymentTerms: { netTerm: { days: 30, dueDate: null }, discountTerm: null },
     }));
@@ -58,7 +58,7 @@ describe('enrichDates — netTerm', () => {
 
 describe('enrichDates — discountTerm', () => {
   it('derives discountTerm.dueDate from days', () => {
-    const result = enrichDates(base({
+    const { invoice: result } = enrichDates(base({
       paymentTerms: {
         netTerm: null,
         discountTerm: { percentage: 2.5, days: 10, dueDate: null, amount: null },
@@ -68,7 +68,7 @@ describe('enrichDates — discountTerm', () => {
   });
 
   it('derives discountTerm.days from dueDate', () => {
-    const result = enrichDates(base({
+    const { invoice: result } = enrichDates(base({
       paymentTerms: {
         netTerm: null,
         discountTerm: { percentage: 2.5, days: null, dueDate: '2025-09-25', amount: null },
@@ -78,7 +78,7 @@ describe('enrichDates — discountTerm', () => {
   });
 
   it('does not overwrite discountTerm fields already set', () => {
-    const result = enrichDates(base({
+    const { invoice: result } = enrichDates(base({
       paymentTerms: {
         netTerm: null,
         discountTerm: { percentage: 2.5, days: 10, dueDate: '2025-09-25', amount: null },
@@ -91,7 +91,7 @@ describe('enrichDates — discountTerm', () => {
 
 describe('enrichDates — top-level dueDate fallback', () => {
   it('fills top-level dueDate from netTerm.dueDate when null', () => {
-    const result = enrichDates(base({
+    const { invoice: result } = enrichDates(base({
       dueDate: null,
       paymentTerms: { netTerm: { days: null, dueDate: '2025-10-15' }, discountTerm: null },
     }));
@@ -99,7 +99,7 @@ describe('enrichDates — top-level dueDate fallback', () => {
   });
 
   it('does not overwrite top-level dueDate when already set', () => {
-    const result = enrichDates(base({
+    const { invoice: result } = enrichDates(base({
       dueDate: '2025-11-01',
       paymentTerms: { netTerm: { days: null, dueDate: '2025-10-15' }, discountTerm: null },
     }));
@@ -107,7 +107,7 @@ describe('enrichDates — top-level dueDate fallback', () => {
   });
 
   it('derives netTerm.dueDate first, then uses it for top-level dueDate', () => {
-    const result = enrichDates(base({
+    const { invoice: result } = enrichDates(base({
       dueDate: null,
       paymentTerms: { netTerm: { days: 30, dueDate: null }, discountTerm: null },
     }));
