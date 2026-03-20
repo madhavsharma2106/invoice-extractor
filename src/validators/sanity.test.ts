@@ -88,6 +88,6 @@ describe('validateSanity — fails', () => {
       },
     }));
     assert.equal(issues.length, 1);
-    assert.equal(issues[0].field, 'paymentTerms.discountTerm.amount');
+    assert.equal(issues[0]!.field, 'paymentTerms.discountTerm.amount');
   });
 });

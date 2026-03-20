@@ -35,7 +35,7 @@ describe('validateDateConsistency — netTerm', () => {
       },
     }));
     assert.equal(issues.length, 1);
-    assert.equal(issues[0].field, 'paymentTerms.netTerm.dueDate');
+    assert.equal(issues[0]!.field, 'paymentTerms.netTerm.dueDate');
   });
 
   it('returns no issues when days is null', () => {
@@ -78,7 +78,7 @@ describe('validateDateConsistency — discountTerm', () => {
       },
     }));
     assert.equal(issues.length, 1);
-    assert.equal(issues[0].field, 'paymentTerms.discountTerm.dueDate');
+    assert.equal(issues[0]!.field, 'paymentTerms.discountTerm.dueDate');
   });
 
   it('returns no issues when discountTerm is null', () => {
